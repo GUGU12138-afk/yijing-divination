@@ -421,6 +421,84 @@ function vedicInterp(v,topic){
   return t;
 }
 
+// ==================== 本命档案（主人：余淼，硬编码·永久记住） ====================
+const MY_PROFILE={
+  name:'余淼',gender:'female',
+  birth:{y:2000,m:8,d:2,h:10,min:34},
+  birthLunar:'庚辰年七月初三 巳时（阳历2000-08-02 10:33:56，北京时间）',
+  bazi:{
+    pillars:['庚辰','癸未','壬辰','乙巳'],dayMaster:'壬水（日主）',
+    tenGods:'年偏印·月劫财·时伤官',
+    hidden:'辰藏戊七杀/乙伤官/癸劫财；未藏己正官/丁正财/乙伤官；巳藏丙偏财/庚偏印/戊七杀',
+    nayin:'年白蜡金·月杨柳木·日长流水·时覆灯火',
+    kongwang:'年空申酉·月空申酉·日空午未·时空寅卯',
+    shensha:'庚辰[福星贵人·国印贵人·华盖]；癸未[天乙贵人·国印贵人·勾绞煞·空亡]；壬辰[福星贵人·德秀贵人·国印贵人·阴差阳错·童子煞·华盖·魁罡日]；乙巳[天乙贵人·太极贵人·德秀贵人·天罗地网·学堂·天喜·孤鸾煞]',
+    combos:'原局天干乙庚合化金；地支巳未拱会、辰辰自刑；整柱癸未截脚、壬辰截脚',
+    qiyun:'出生后8年9月6天16时起运，逢己、甲年立夏后3天交大运',
+    dayun:[{gz:'壬午',from:2000,age:'1-10'},{gz:'辛巳',from:2009,age:'11-20'},{gz:'庚辰',from:2019,age:'21-30'},{gz:'己卯',from:2029,age:'31-40'},{gz:'戊寅',from:2039,age:'41-50'},{gz:'丁丑',from:2049,age:'51-60'},{gz:'丙子',from:2059,age:'61-70'},{gz:'乙亥',from:2069,age:'71-80'},{gz:'甲戌',from:2079,age:'81-90'}]
+  },
+  ziwei:{
+    ju:'阳女·土五局',mingzhu:'文曲',shenzhu:'文昌',shengong:'身宫在夫妻宫(丑)',
+    minggong:'命宫在卯：天机(旺)·巨门(庙)·铃星(平)·天刑',
+    sihua:'生年四化（庚干）：太阳化禄(夫妻)·武曲化权(子女)·太阴化科(夫妻)·天同化忌(财帛)',
+    palaces:'命宫[卯]天机巨门铃星天刑｜兄弟[寅]贪狼天马｜夫妻[丑·身宫]太阳(陷)化禄·太阴(庙)化科·天魁｜子女[子]武曲(旺)化权·天府｜财帛[亥]天同(庙)化忌｜疾厄[戌]破军·左辅｜迁移[酉]文曲·擎羊(陷)｜交友[申]廉贞·禄存｜官禄[未]陀罗·火星·天钺｜田宅[午]七杀·地空｜福德[巳]天梁(陷)·文昌｜父母[辰]紫微·天相·右弼·地劫',
+    daxian:[{age:'5-14',year:2004,gz:'己卯'},{age:'15-24',year:2014,gz:'戊寅'},{age:'25-34',year:2024,gz:'己丑'},{age:'35-44',year:2034,gz:'戊子'},{age:'45-54',year:2044,gz:'丁亥'},{age:'55-64',year:2054,gz:'丙戌'},{age:'65-74',year:2064,gz:'乙酉'}]
+  },
+  west:{
+    sun:'狮子10°07′·10宫',moon:'处女8°12′·11宫',mercury:'巨蟹21°45′·10宫',venus:'狮子24°20′·11宫',mars:'狮子0°41′·10宫',jupiter:'双子6°07′·8宫',saturn:'金牛29°30′·8宫',uranus:'水瓶19°12′·4宫·逆',neptune:'水瓶5°02′·4宫·逆',pluto:'射手10°15′·2宫·逆',
+    asc:'上升天秤16°52′·1宫',dsc:'下降白羊16°52′·7宫',mc:'天顶巨蟹19°22′·10宫',ic:'天底摩羯19°22′·4宫',
+    nodes:'北交巨蟹23°44′·10宫·逆／南交摩羯23°44′·4宫',
+    aspects:'日-月半十二｜月-木刑｜月-冥刑｜日-冥拱｜水-土六合｜水-海冲｜金-海拱｜木-冥冲｜水-北交合｜月-上升刑｜木-上升拱',
+    arabic:'福点天蝎14°57′·精神点处女18°47′·物质点处女20°58′·婚姻点双子9°24′·儿子点巨蟹14°47′·女儿点天秤3°00′',
+    dignity:'先天尊贵：日入庙(得分8)·月弱(3)·木弱(1)·土弱(1)；互溶接纳：火土互溶、月水互溶、水木互溶、木接纳日/火、日接纳火、月接纳土、金接纳土'
+  }
+};
+function loadMyProfile(){
+  S.profile=MY_PROFILE;
+  const c=parseChart('2000年8月2日 10:34','female','2000-08-02 10:34');
+  S.chart=buildChart(c);S.step='free';
+  return c;
+}
+async function useMyChart(){
+  document.querySelectorAll('.formcard').forEach(f=>f.remove());
+  addMsg('user','☯ 载入我的本命盘（余淼）');
+  const t=typing();
+  const c=loadMyProfile();
+  try{S.chart.astro=await computeAstro(c.birth,'');}catch(e){S.chart.astro=null;}
+  t.remove();
+  addMsg('ai','已载入并记住你的本命档案：<strong>余淼·坤造·庚辰 癸未 壬辰 乙巳</strong>（2000-08-02 10:34·巳时）。<br>八字神煞/大运、紫微十二宫与四化大限、西占行星宫位相位、阿拉伯点都已内置，之后每次问事我都会自动带上这份盘，不用你再发图。<br>现在直接告诉我想问什么即可。');
+  if(settings.key&&settings.model&&settings.base){
+    const t2=typing();
+    llmReply('请基于我的本命档案，先给我一段整体命局总评（性格底色+一生主线+当前大运/流年要点），再等我问具体事。',fullContext(),full=>{t2.querySelector('.bubble').innerHTML=md(full);chat.scrollTop=chat.scrollHeight;})
+      .then(full=>{S.history.push({role:'user',content:'[载入本命盘]总评'},{role:'assistant',content:full});chipsAfter();})
+      .catch(e=>{t2.remove();play(fullReading('综合'));chipsAfter();});
+  }else{play(fullReading('综合'));chipsAfter();}
+}
+
+// 主人本命·西占气泡（用排盘App精确值）
+function profileWestBubble(p,topic){
+  const w=p.west;
+  let t='<span class="sec">西方星盘</span>（本命档案·回归黄道）<br>';
+  t+='太阳<strong>'+w.sun+'</strong>｜月亮<strong>'+w.moon+'</strong>｜上升<strong>'+w.asc+'</strong>｜天顶'+w.mc+'。<br>';
+  t+='水星'+w.mercury+'·金星'+w.venus+'·火星'+w.mars+'·木星'+w.jupiter+'·土星'+w.saturn+'。<br>';
+  t+='三王：天王'+w.uranus+'·海王'+w.neptune+'·冥王'+w.pluto+'；'+w.nodes+'。<br>';
+  if(topic==='感情')t+='<span class="note">感情主线：金星狮子11宫（爱得热烈要面子）+ 月亮处女11宫（情绪上要秩序与细节被照顾）+ 7宫白羊（伴侣主动直接）。</span><br>';
+  else if(topic==='事业')t+='<span class="note">事业主线：10宫巨蟹天顶+太阳/水星/火星聚10宫（公众形象与事业是主轴），木星8宫（他人资源/偏财）。</span><br>';
+  t+='主要相位：'+w.aspects+'。<br>';
+  t+='<span class="note">'+w.dignity+'</span>';
+  return t;
+}
+// 主人本命·档案补充气泡（神煞/紫微四化/阿拉伯点）
+function profileExtraBubble(p){
+  let t='<span class="sec">本命档案·要点</span><br>';
+  t+='八字神煞：'+p.bazi.shensha+'。<br>';
+  t+='原局合化：'+p.bazi.combos+'。<br>';
+  t+='紫微：'+p.ziwei.ju+'，'+p.ziwei.minggong+'；'+p.ziwei.shengong+'。'+p.ziwei.sihua+'。<br>';
+  t+='十二宫：'+p.ziwei.palaces+'。<br>';
+  t+='阿拉伯点：'+p.west.arabic+'。';
+  return t;
+}
+
 // ==================== 话题识别 ====================
 function detectTopic(q){
   if(/离婚|婚姻|结婚|恋爱|感情|复合|出轨|老公|老婆|对象|桃花|分手|相亲|姻缘/.test(q))return '感情';
@@ -771,16 +849,18 @@ function fullReading(question){
   const t4='<span class="sec">小六壬速断</span><br>初传<strong>'+LIUREN[lr[0]].name+'</strong>（'+LR_DESC[LIUREN[lr[0]].name]+'）→ 中传<strong>'+LIUREN[lr[1]].name+'</strong>（'+LR_DESC[LIUREN[lr[1]].name]+'）→ 末传<strong>'+LIUREN[lr[2]].name+'</strong>（'+LR_DESC[LIUREN[lr[2]].name]+'）<br>'+
     '落在你问的事上：'+(LR_TOPIC[LIUREN[lr[2]].name][tk]||LR_DESC[LIUREN[lr[2]].name])+'。走势是"'+LIUREN[lr[0]].name+'→'+LIUREN[lr[1]].name+'→'+LIUREN[lr[2]].name+'"，'+(LIUREN[lr[2]].ji?'收尾落在吉宫，后劲是好的。':'收尾落在凶宫，<span class="warn">后段要防回吐/变卦</span>，见好就收。');
   out.push({html:t4});
-  // 5 紫微
-  if(c.birth){
+  // 5 紫微（主人档案已含十二宫/四化时不重复输出本机版）
+  if(c.birth&&!S.profile){
     const age=new Date().getFullYear()-c.birth.y+1;
     const zw=ziweiSummary(ziweiAstro(c.birth,c.gender),topic,age);
     if(zw)out.push({html:zw});
     else out.push({html:'<span class="sec">紫微斗数</span><br>紫微星表这次没加载出来（网络原因），本局以八字+梅花+小六壬三盘合参，结论不受影响。'});
   }
-  // 5b 西方星盘 + 印度占星
-  if(c.astro&&c.astro.west)out.push({html:westInterp(c.astro.west,topic)});
+  // 5b 西方星盘 + 印度占星（主人本命档案优先）
+  if(S.profile)out.push({html:profileWestBubble(S.profile,topic)});
+  else if(c.astro&&c.astro.west)out.push({html:westInterp(c.astro.west,topic)});
   if(c.astro&&c.astro.vedic)out.push({html:vedicInterp(c.astro.vedic,topic)});
+  if(S.profile)out.push({html:profileExtraBubble(S.profile)});
   // 6 直断
   let score=bz.score+rel.lv+(LIUREN[lr[2]].ji?1:-1)+(LIUREN[lr[1]].ji?0.5:-0.5);
   let verdict,prob;
@@ -866,11 +946,14 @@ function fullContext(){
   }catch(e){}
   try{
     if(c.astro){
-      const w=c.astro.west,v=c.astro.vedic;
-      obj.western={place:w.place,sun:w.sun.cn+'(第'+w.sun.house+'宫)',moon:w.moon.cn+'(第'+w.moon.house+'宫)',rising:w.rising,mc:w.mc,venus:w.planets.venus.cn,mars:w.planets.mars.cn,jupiter:w.planets.jupiter.cn,saturn:w.planets.saturn.cn,element:w.element,aspects:w.aspects};
+      const v=c.astro.vedic;
       obj.vedic={ayanamsa:v.ayanamsa,sunSign:v.sunSign,moonSign:v.moonSign,rising:v.rising,nakshatra:v.nakshatra.cn+'('+v.nakshatra.en+'·主星'+v.nakshatra.lordCN+')',currentDasha:v.current.cn+'运('+v.current.startAge+'-'+v.current.endAge+'岁,'+v.current.startYear+'-'+v.current.endYear+'年)',dashaNext:v.dasha.filter(d=>d.startAge>=v.nowAge).slice(0,4).map(d=>d.cn+'('+Math.round(d.startAge)+'岁)')};
     }
   }catch(e){}
+  if(S.profile){ // 主人本命档案优先（西占用排盘App的精确值，覆盖本机近似计算）
+    obj.western=S.profile.west;
+    obj.my_profile={name:S.profile.name,birth:S.profile.birthLunar,bazi:S.profile.bazi,ziwei:S.profile.ziwei};
+  }
   return JSON.stringify(obj);
 }
 
@@ -882,6 +965,7 @@ function onSend(){
   route(text);
 }
 function route(text){
+  if(/载入我的本命盘|我的本命盘/.test(text)){useMyChart();return;}
   if(settings.key&&settings.model){ // LLM模式（仅当显式填了"模型名"才让文字分析走大模型；否则文字用内置引擎，Key 只用于识图）
     const t=typing();
     llmReply(text,S.step==='free'?fullContext():null,full=>{t.querySelector('.bubble').innerHTML=md(full);chat.scrollTop=chat.scrollHeight;})
@@ -948,8 +1032,8 @@ function saveSettings(){
   closeSettings();
 }
 function greet(){
-  play([{html:'你好，我是你的问事小助手，八字、紫微、梅花易数、小六壬四盘合参。<br>像聊天一样把<strong>你想问的事</strong>告诉我就行，问得越具体，断得越准。'}]);
-  chips(['我们最终会不会离婚？','今年适合开店吗？','这个合作能不能成？','明年的考试运怎么样？']);
+  play([{html:'你好，我是你的问事小助手，八字、紫微、梅花易数、小六壬、西占、印占六盘合参。<br>像聊天一样把<strong>你想问的事</strong>告诉我就行，问得越具体，断得越准。<br><span class="note">本机已内置主人「余淼」的本命档案，点下面"载入我的本命盘"即可免输入直接问。</span>'}]);
+  chips(['☯ 载入我的本命盘','我们最终会不会离婚？','今年适合开店吗？','这个合作能不能成？']);
 }
 document.getElementById('input').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();onSend();}});
 document.getElementById('input').addEventListener('input',function(){this.style.height='auto';this.style.height=Math.min(this.scrollHeight,100)+'px';});
