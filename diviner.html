@@ -113,18 +113,19 @@ header{display:flex;align-items:center;gap:10px;padding:12px 16px;background:rgb
 <div class="mask" id="mask">
   <div class="modal">
     <h3>设置</h3>
-    <p>默认使用内置命理引擎（离线可用）。如填入大模型 API，助手将用真正的对话模型作答，命理数据仍由本机引擎计算后喂给它。</p>
-    <label>助手名字</label>
+    <p>默认用内置命理引擎（离线可用，无需任何设置）。下面这步<strong>只是为了让"上传排盘图"识别得更准</strong>——填一个免费的识图大模型即可，文字分析仍走内置引擎。</p>
+    <div class="imgbtn" style="margin:0 0 6px" onclick="fillZhipu()">⚡ 一键填入「智谱免费识图」配置</div>
+    <label>助手名字（选填）</label>
     <input id="sName" placeholder="问事小助手">
     <label>API 地址（Base URL）</label>
-    <input id="sBase" placeholder="https://api.deepseek.com">
+    <input id="sBase" placeholder="https://open.bigmodel.cn/api/paas/v4">
     <label>API Key</label>
-    <input id="sKey" type="password" placeholder="sk-…（留空则用内置引擎）">
-    <label>模型名</label>
-    <input id="sModel" placeholder="deepseek-chat">
-    <label>识图模型（选填，需支持图片输入）</label>
-    <input id="sVModel" placeholder="如 gpt-4o-mini / qwen-vl-max / glm-4v">
-    <div class="note">填了"识图模型"后，上传的排盘图片会用它来识别（更准）；留空则用手机本地离线识别（Tesseract，首次需下载约 10MB 中文模型）。Key 只存在你自己的浏览器里（localStorage），不会上传到任何服务器。支持 DeepSeek / OpenAI / Moonshot / 智谱等 OpenAI 兼容接口。</div>
+    <input id="sKey" type="password" placeholder="粘贴你的 Key（智谱是 xxx.xxx 形式）">
+    <label>识图模型（用于读排盘图片）</label>
+    <input id="sVModel" placeholder="glm-4.6v-flash">
+    <label>文字模型（选填，留空＝文字分析用内置引擎）</label>
+    <input id="sModel" placeholder="留空即可；填了才会让对话也走大模型">
+    <div class="note">推荐：点上面"一键填入"，再去 bigmodel.cn 领一个免费 Key 粘进来，识图模型用 <strong>glm-4.6v-flash</strong>（完全免费、国内直连、支持图片）。Key 只存在你自己浏览器里（localStorage），不上传任何服务器。也兼容 OpenAI / DeepSeek / 通义 / Moonshot 等接口。</div>
     <div class="row">
       <button id="mClose" onclick="closeSettings()">取消</button>
       <button id="mSave" onclick="saveSettings()">保存</button>
@@ -763,7 +764,7 @@ function onSend(){
   route(text);
 }
 function route(text){
-  if(settings.key){ // LLM模式
+  if(settings.key&&settings.model){ // LLM模式（仅当显式填了"模型名"才让文字分析走大模型；否则文字用内置引擎，Key 只用于识图）
     const t=typing();
     llmReply(text,S.step==='free'?chartContext():null,full=>{t.querySelector('.bubble').innerHTML=md(full);chat.scrollTop=chat.scrollHeight;})
       .then(full=>{S.history.push({role:'user',content:text},{role:'assistant',content:full});if(S.step==='question'){S.step='chart';setTimeout(()=>chartFormBubble(),400);}else if(S.step==='chart'){}else{}})
@@ -810,8 +811,8 @@ function exportChat(){
   if(navigator.clipboard)navigator.clipboard.writeText(txt).then(()=>alert('已复制全部对话'));
   else alert(txt);
 }
-function openSettings(){document.getElementById('mask').classList.add('on');
-  document.getElementById('sName').value=settings.name||'';document.getElementById('sBase').value=settings.base||'';document.getElementById('sKey').value=settings.key||'';document.getElementById('sModel').value=settings.model||'';document.getElementById('sVModel').value=settings.vmodel||'';}
+function fillZhipu(){document.getElementById('sBase').value='https://open.bigmodel.cn/api/paas/v4';document.getElementById('sVModel').value='glm-4.6v-flash';document.getElementById('sModel').value='';const k=document.getElementById('sKey');k.focus();k.placeholder='已填好地址和模型，把你的智谱 Key 粘到这里';}
+function openSettings(){document.getElementById('mask').classList.add('on');document.getElementById('sName').value=settings.name||'';document.getElementById('sBase').value=settings.base||'';document.getElementById('sKey').value=settings.key||'';document.getElementById('sModel').value=settings.model||'';document.getElementById('sVModel').value=settings.vmodel||'';}
 function closeSettings(){document.getElementById('mask').classList.remove('on');}
 function saveSettings(){
   settings.name=document.getElementById('sName').value.trim();settings.base=document.getElementById('sBase').value.trim();settings.key=document.getElementById('sKey').value.trim();settings.model=document.getElementById('sModel').value.trim();settings.vmodel=document.getElementById('sVModel').value.trim();
