@@ -113,8 +113,8 @@ header{display:flex;align-items:center;gap:10px;padding:12px 16px;background:rgb
 <div class="mask" id="mask">
   <div class="modal">
     <h3>设置</h3>
-    <p>默认用内置命理引擎（离线可用，无需任何设置）。下面这步<strong>只是为了让"上传排盘图"识别得更准</strong>——填一个免费的识图大模型即可，文字分析仍走内置引擎。</p>
-    <div class="imgbtn" style="margin:0 0 6px" onclick="fillZhipu()">⚡ 一键填入「智谱免费识图」配置</div>
+    <p>不填也能用：内置命理引擎离线出盘（八字＋梅花＋小六壬＋紫微＋西占＋印占）。填了下面这套，则升级两件事——①<strong>上传排盘图自动识别</strong>；②<strong>由大模型像真命理师一样推理讲解</strong>（多盘互证、给验证点和直断），而不是套模板。</p>
+    <div class="imgbtn" style="margin:0 0 6px" onclick="fillZhipu()">⚡ 一键填入「智谱免费」配置（识图＋推理都开）</div>
     <label>助手名字（选填）</label>
     <input id="sName" placeholder="问事小助手">
     <label>API 地址（Base URL）</label>
@@ -123,9 +123,9 @@ header{display:flex;align-items:center;gap:10px;padding:12px 16px;background:rgb
     <input id="sKey" type="password" placeholder="粘贴你的 Key（智谱是 xxx.xxx 形式）">
     <label>识图模型（用于读排盘图片）</label>
     <input id="sVModel" placeholder="glm-4.6v-flash">
-    <label>文字模型（选填，留空＝文字分析用内置引擎）</label>
-    <input id="sModel" placeholder="留空即可；填了才会让对话也走大模型">
-    <div class="note">推荐：点上面"一键填入"，再去 bigmodel.cn 领一个免费 Key 粘进来，识图模型用 <strong>glm-4.6v-flash</strong>（完全免费、国内直连、支持图片）。Key 只存在你自己浏览器里（localStorage），不上传任何服务器。也兼容 OpenAI / DeepSeek / 通义 / Moonshot 等接口。</div>
+    <label>推理模型（填了＝对话由大模型深度推理；留空＝用内置引擎）</label>
+    <input id="sModel" placeholder="glm-4.6v-flash">
+    <div class="note">推荐：点上面"一键填入"，再去 bigmodel.cn 领一个免费 Key 粘进来。识图与推理都用 <strong>glm-4.6v-flash</strong>（完全免费、国内直连、支持图片）。想要更强的纯文字推理，可把"推理模型"改成 <strong>glm-4.5-air</strong> 或 DeepSeek 等。Key 只存在你自己浏览器里（localStorage），不上传任何服务器。也兼容 OpenAI / DeepSeek / 通义 / Moonshot 等接口。</div>
     <div class="row">
       <button id="mClose" onclick="closeSettings()">取消</button>
       <button id="mSave" onclick="saveSettings()">保存</button>
@@ -333,6 +333,94 @@ function ziweiSummary(ast,topic,age){
   return t;
 }
 
+// ==================== 西方星盘 + 印度占星（Jyotish） ====================
+const SIGNS_EN=['Aries','Taurus','Gemini','Cancer','Leo','Virgo','Libra','Scorpio','Sagittarius','Capricorn','Aquarius','Pisces'];
+const SIGNS_CN=['白羊','金牛','双子','巨蟹','狮子','处女','天秤','天蝎','射手','摩羯','水瓶','双鱼'];
+const ELM={'Aries':'fire','Leo':'fire','Sagittarius':'fire','Taurus':'earth','Virgo':'earth','Capricorn':'earth','Gemini':'air','Libra':'air','Aquarius':'air','Cancer':'water','Scorpio':'water','Pisces':'water'};
+const ELM_CN={fire:'火（行动·热情）',earth:'土（务实·落地）',air:'风（沟通·思辨）',water:'水（情感·直觉）'};
+function signCN(en){const i=SIGNS_EN.indexOf(en);return i>=0?SIGNS_CN[i]:en;}
+const NAKSHATRA=[['Ashwini','阿悉毗尼','迅捷·疗愈·开创'],['Bharani','婆罗尼','承载·约束·转化'],['Krittika','基底迦','火焰·决断·净化'],['Rohini','罗希尼','生长·魅力·丰饶'],['Mrigashira','密迦罗','探寻·好奇·游历'],['Ardhra','阿陀罗','动荡·洞见·破旧立新'],['Punarvasu','普纳瓦苏','回归·乐观·复兴'],['Pushya','普沙','滋养·慈护·昌盛'],['Ashlesha','阿湿黎','缠绕·智谋·隐秘'],['Magha','摩迦','祖荫·尊严·传承'],['P.Phalguni','前发','享乐·创造·休憩'],['U.Phalguni','后发','责任·契约·稳重'],['Hasta','哈斯塔','巧手·技艺·把握'],['Chitra','质多罗','光彩·设计·表现'],['Swati','斯瓦提','独立·灵活·随缘'],['Vishakha','毗舍佉','目标·执念·成就'],['Anuradha','阿奴罗陀','友爱·奉献·坚定'],['Jyeshtha','耆宿','年长·担当·护持'],['Mula','牟罗','根本·探究·连根拔起'],['P.Ashadha','前沙','不败·热情·感召'],['U.Ashadha','后沙','恒胜·勤勉·正途'],['Shravana','室罗伐那','聆听·学习·传承'],['Dhanishta','陀尼舍他','节律·财富·名声'],['Shatabhisha','百药','疗愈·神秘·独立'],['P.Bhadrapada','前跋','苦行·激情·超越'],['U.Bhadrapada','后跋','沉静·深邃·慈悲'],['Revati','梨婆底','旅程·圆满·护佑']];
+const DASHA_ORDER=['Ketu','Venus','Sun','Moon','Mars','Rahu','Jupiter','Saturn','Mercury'];
+const DASHA_YEARS={Ketu:7,Venus:20,Sun:6,Moon:10,Mars:7,Rahu:18,Jupiter:16,Saturn:19,Mercury:17};
+const DASHA_CN={Ketu:'计都',Venus:'金星',Sun:'太阳',Moon:'月亮',Mars:'火星',Rahu:'罗睺',Jupiter:'木星',Saturn:'土星',Mercury:'水星'};
+const DASHA_MEAN={Ketu:'计都运主出离与灵感，也易有突然的割舍、迷茫或玄学倾向，宜内修不宜豪赌。',Venus:'金星运主情感、艺术、人缘与享受，感情财路活络，适合经营关系与美感相关的事。',Sun:'太阳运主名声、权位与自我确立，利升职、考试、及与男性/上司/长辈相关之事，防过刚。',Moon:'月亮运主情绪、家宅与公众缘，变动多关乎内心、母亲、居所，宜稳情绪、聚人气。',Mars:'火星运主行动与竞争，冲劲足但易冲突、急躁、血光，宜谋定后动、忌硬碰。',Rahu:'罗睺运主欲望与扩张，机会与诱惑并存，易投机、跨领域跳跃，防迷惑与过度。',Jupiter:'木星运主贵人、福报与扩张，利学业、婚姻（尤女命）、置业与长远布局，是积累好运。',Saturn:'土星运主责任与考验，进度慢、压力大，但能立根基，宜守成、打基础，忌冒进。',Mercury:'水星运主沟通、学习与交易，文书、信息、生意往来活跃，利考试与谈判。'};
+const CITY={'北京':[39.9042,116.4074],'上海':[31.2304,121.4737],'广州':[23.1291,113.2644],'深圳':[22.5431,114.0579],'杭州':[30.2741,120.1551],'南京':[32.0603,118.7969],'苏州':[31.2989,120.5853],'成都':[30.5728,104.0668],'重庆':[29.5630,106.5516],'武汉':[30.5928,114.3055],'西安':[34.3416,108.9398],'天津':[39.3434,117.3616],'长沙':[28.2282,112.9388],'郑州':[34.7466,113.6253],'青岛':[36.0671,120.3826],'沈阳':[41.8057,123.4315],'大连':[38.9140,121.6147],'宁波':[29.8683,121.5440],'厦门':[24.4798,118.0894],'福州':[26.0745,119.2965],'济南':[36.6512,117.1201],'合肥':[31.8206,117.2272],'南昌':[28.6820,115.8579],'昆明':[25.0389,102.7183],'贵阳':[26.6470,106.6302],'南宁':[22.8170,108.3665],'哈尔滨':[45.8038,126.5350],'长春':[43.8171,125.3235],'石家庄':[38.0428,114.5149],'太原':[37.8706,112.5489],'兰州':[36.0611,103.8343],'乌鲁木齐':[43.8256,87.6168],'呼和浩特':[40.8424,111.7490],'海口':[20.0440,110.1999],'三亚':[18.2528,109.5119],'拉萨':[29.6500,91.1000],'银川':[38.4872,106.2309],'西宁':[36.6171,101.7782],'香港':[22.3193,114.1694],'台北':[25.0330,121.5654],'澳门':[22.1987,113.5439]};
+function resolvePlace(str){
+  if(!str)return null;
+  const m=str.match(/(-?\d+\.?\d*)\s*[,，]\s*(-?\d+\.?\d*)/);
+  if(m)return {lat:+m[1],lon:+m[2],name:m[1]+','+m[2]};
+  for(const k in CITY){if(str.indexOf(k)>=0)return {lat:CITY[k][0],lon:CITY[k][1],name:k};}
+  return null;
+}
+let __astroLib=null,__astroLoading=null;
+function loadAstroLib(){
+  if(__astroLib)return Promise.resolve(__astroLib);
+  if(__astroLoading)return __astroLoading;
+  const urls=['https://cdn.jsdelivr.net/npm/circular-natal-horoscope-js@1.0.14/+esm','https://esm.sh/circular-natal-horoscope-js@1.0.14'];
+  __astroLoading=(async()=>{for(const u of urls){try{const m=await import(u);const d=m.default||m;if(d&&d.Origin&&d.Horoscope){__astroLib=d;return d;}}catch(e){}}return null;})();
+  return __astroLoading;
+}
+function nakshatraOf(lon){
+  const span=360/27;let idx=Math.floor(lon/span);idx=((idx%27)+27)%27;
+  const within=lon-idx*span;const pada=Math.min(4,Math.floor(within/(span/4))+1);
+  const n=NAKSHATRA[idx],lord=DASHA_ORDER[idx%9];
+  return {en:n[0],cn:n[1],kw:n[2],lord:lord,lordCN:DASHA_CN[lord],pada:pada};
+}
+function vimshottari(moonLon,birthYear){
+  const span=360/27;let idx=Math.floor(moonLon/span);idx=((idx%27)+27)%27;
+  const lord=DASHA_ORDER[idx%9];const elapsed=(moonLon-idx*span)/span;const first=DASHA_YEARS[lord]*(1-elapsed);
+  const seq=[];let age=0,i=(DASHA_ORDER.indexOf(lord)+1)%9,guard=0;
+  const push=(p,yrs)=>{seq.push({planet:p,cn:DASHA_CN[p],startAge:Math.round(age*10)/10,endAge:Math.round((age+yrs)*10)/10,startYear:Math.round(birthYear+age),endYear:Math.round(birthYear+age+yrs)});age+=yrs;};
+  push(lord,first);
+  while(age<95&&guard++<20){push(DASHA_ORDER[i],DASHA_YEARS[DASHA_ORDER[i]]);i=(i+1)%9;}
+  return seq;
+}
+async function computeAstro(birth,placeStr){
+  const lib=await loadAstroLib();if(!lib||!birth)return null;
+  const place=resolvePlace(placeStr)||{lat:39.9042,lon:116.4074,name:'北京（默认）'};
+  const {Origin,Horoscope}=lib;let origin;
+  try{origin=new Origin({year:birth.y,month:birth.m-1,date:birth.d,hour:Math.floor(birth.h),minute:birth.min||0,latitude:place.lat,longitude:place.lon});}catch(e){return null;}
+  const mk=z=>new Horoscope({origin:origin,zodiac:z,houseSystem:z==='tropical'?'placidus':'whole-sign',aspectPoints:['bodies','angles'],aspectTypes:['major']});
+  let hT,hS;try{hT=mk('tropical');hS=mk('sidereal');}catch(e){return null;}
+  const ec=b=>(b&&b.ChartPosition&&b.ChartPosition.Ecliptic)?b.ChartPosition.Ecliptic.DecimalDegrees:0;
+  const info=b=>({sign:b.Sign.label,cn:signCN(b.Sign.label),deg:Math.round(ec(b)*10)/10,house:b.House?b.House.id:null,retro:!!b.isRetrograde});
+  const bodies=['sun','moon','mercury','venus','mars','jupiter','saturn','uranus','neptune','pluto'];
+  const planets={};bodies.forEach(k=>planets[k]=info(hT.CelestialBodies[k]));
+  const el={fire:0,earth:0,air:0,water:0};bodies.forEach(k=>{const s=hT.CelestialBodies[k].Sign.label;if(ELM[s])el[ELM[s]]++;});
+  const aspects=hT.Aspects.all.filter(a=>a.point1Label&&a.point2Label).slice(0,14).map(a=>a.point1Label+' '+a.label+' '+a.point2Label+'(orb'+Math.round(a.orb*10)/10+')');
+  const west={place:place.name,sun:planets.sun,moon:planets.moon,rising:signCN(hT.Angles.ascendant.Sign.label),mc:signCN(hT.Angles.midheaven.Sign.label),planets:planets,element:el,aspects:aspects,hasMinutes:!!(birth.min)};
+  const moonLonS=ec(hS.CelestialBodies.moon);
+  const nak=nakshatraOf(moonLonS);const dasha=vimshottari(moonLonS,birth.y);
+  const nowAge=new Date().getFullYear()-birth.y;
+  const cur=dasha.find(d=>nowAge>=d.startAge&&nowAge<d.endAge)||dasha[0];
+  const vedic={place:place.name,ayanamsa:Math.round((ec(hT.CelestialBodies.sun)-ec(hS.CelestialBodies.sun))*10)/10,sunSign:signCN(hS.CelestialBodies.sun.Sign.label),moonSign:signCN(hS.CelestialBodies.moon.Sign.label),rising:signCN(hS.Angles.ascendant.Sign.label),nakshatra:nak,current:cur,nowAge:nowAge,dasha:dasha};
+  return {west:west,vedic:vedic};
+}
+function westInterp(w,topic){
+  const p=w.planets;
+  let t='<span class="sec">西方星盘</span>（回归黄道·Placidus·出生地'+w.place+'）<br>';
+  t+='太阳<strong>'+w.sun.cn+'</strong>（第'+w.sun.house+'宫）｜月亮<strong>'+w.moon.cn+'</strong>（第'+w.moon.house+'宫）｜上升<strong>'+w.rising+'</strong>｜天顶'+w.mc+'。<br>';
+  t+='<span class="note">日=核心意志与人生主轴；月=情绪与内在需求；上升=对外人格与切入世界的方式。</span><br>';
+  if(topic==='感情')t+='感情主线看<strong>金星（'+p.venus.cn+'·第'+p.venus.house+'宫）</strong>、月亮与第7宫：金星落'+p.venus.cn+'决定你爱与被爱的方式，月亮'+w.moon.cn+'是你情绪上真正需要的安全感。';
+  else if(topic==='财运')t+='财运看<strong>第2宫（正财）、木星（'+p.jupiter.cn+'·第'+p.jupiter.house+'宫）与金星</strong>：木星所在即你的扩张点与贵人位。';
+  else if(topic==='事业')t+='事业看<strong>天顶（'+w.mc+'）、太阳与土星（'+p.saturn.cn+'·第'+p.saturn.house+'宫）</strong>：土星所在是你必须下功夫、也是最终能立住的地方。';
+  else t+='整体看<strong>太阳（意志）、月亮（情绪）、土星（功课）</strong>的落点与相位。';
+  const ks=Object.keys(w.element).sort((a,b)=>w.element[b]-w.element[a]);
+  t+='<br>四元素：火'+w.element.fire+'·土'+w.element.earth+'·风'+w.element.air+'·水'+w.element.water+'——<strong>'+ELM_CN[ks[0]]+'</strong>最旺、<strong>'+ELM_CN[ks[3]]+'</strong>偏弱，宜有意识补足。';
+  if(!w.hasMinutes)t+='<br><span class="note">（未给出生分钟，上升/宫位按整点近似，可能有偏差。）</span>';
+  return t;
+}
+function vedicInterp(v,topic){
+  const n=v.nakshatra,c=v.current;
+  let t='<span class="sec">印度占星 · Jyotish</span>（恒星黄道·Lahiri·ayanamsa≈'+v.ayanamsa+'°）<br>';
+  t+='恒星日<strong>'+v.sunSign+'</strong>·月<strong>'+v.moonSign+'</strong>·升<strong>'+v.rising+'</strong>。<br>';
+  t+='月宿 Nakshatra <strong>'+n.cn+'</strong>（'+n.en+'·主星'+n.lordCN+'·第'+n.pada+'足）——'+n.kw+'。月宿定你的情绪底色与天赋倾向。<br>';
+  t+='Vimshottari 大运：当前走<strong>'+c.cn+'运</strong>（约'+c.startAge+'–'+c.endAge+'岁，'+c.startYear+'–'+c.endYear+'年）。'+DASHA_MEAN[c.planet];
+  const next=v.dasha.filter(d=>d.startAge>=v.nowAge).slice(0,4).map(d=>d.cn+'('+Math.round(d.startAge)+'岁)').join(' → ');
+  if(next)t+='<br>后续大运：'+next+'。';
+  return t;
+}
+
 // ==================== 话题识别 ====================
 function detectTopic(q){
   if(/离婚|婚姻|结婚|恋爱|感情|复合|出轨|老公|老婆|对象|桃花|分手|相亲|姻缘/.test(q))return '感情';
@@ -518,8 +606,10 @@ function chartFormBubble(){
     '<textarea id="cfText" rows="2" placeholder="庚辰 癸未 壬辰 乙巳 女"></textarea>'+
     '<label>性别（也可写在上面文字里）</label>'+
     '<div class="grow"><button class="gbtn on" id="cfF" onclick="cfG(this,\'female\')">女 / 坤造</button><button class="gbtn" id="cfM" onclick="cfG(this,\'male\')">男 / 乾造</button></div>'+
-    '<label>公历生日（选填，填了才能看大运和紫微）</label>'+
+    '<label>公历生日（选填，填了才能看大运/紫微/星盘/印占；带上分钟最准）</label>'+
     '<input id="cfBirth" placeholder="如 2000-08-02 10:30">'+
+    '<label>出生地（选填，填了才能算上升星座/宫位/印占）</label>'+
+    '<input id="cfPlace" placeholder="城市名，如：杭州；或经纬度，如：30.27,120.15">'+
     '<button class="submit" onclick="cfSubmit()">起盘分析</button></div>';
   chat.appendChild(d);chat.scrollTop=chat.scrollHeight;
   window.__cfGender='female';
@@ -622,9 +712,9 @@ function applyOcrText(raw){
 function parseChart(text,gender,birthStr){
   let pillars=null,birth=null;
   const bm=birthStr&&birthStr.match(/(\d{4})\D+(\d{1,2})\D+(\d{1,2})(?:\D+(\d{1,2}))?(?:[:：](\d{2}))?/);
-  if(bm)birth={y:+bm[1],m:+bm[2],d:+bm[3],h:bm[4]!==undefined?+bm[4]:12};
+  if(bm)birth={y:+bm[1],m:+bm[2],d:+bm[3],h:bm[4]!==undefined?+bm[4]:12,min:bm[5]!==undefined?+bm[5]:0};
   const tm=text.match(/(\d{4})\s*[年\-\/]\s*(\d{1,2})\s*[月\-\/]\s*(\d{1,2})/);
-  if(tm&&!birth){const hm=text.match(/(\d{1,2})\s*[:：点]\s*(\d{0,2})/);birth={y:+tm[1],m:+tm[2],d:+tm[3],h:hm?+hm[1]:12};}
+  if(tm&&!birth){const hm=text.match(/(\d{1,2})\s*[:：点]\s*(\d{0,2})/);birth={y:+tm[1],m:+tm[2],d:+tm[3],h:hm?+hm[1]:12,min:hm&&hm[2]?+hm[2]:0};}
   if(/女|坤/.test(text))gender='female';else if(/男|乾/.test(text))gender='male';
   const pairs=[...text.matchAll(/([甲乙丙丁戊己庚辛壬癸])\s*([子丑寅卯辰巳午未申酉戌亥])/g)];
   if(pairs.length>=4){
@@ -688,6 +778,9 @@ function fullReading(question){
     if(zw)out.push({html:zw});
     else out.push({html:'<span class="sec">紫微斗数</span><br>紫微星表这次没加载出来（网络原因），本局以八字+梅花+小六壬三盘合参，结论不受影响。'});
   }
+  // 5b 西方星盘 + 印度占星
+  if(c.astro&&c.astro.west)out.push({html:westInterp(c.astro.west,topic)});
+  if(c.astro&&c.astro.vedic)out.push({html:vedicInterp(c.astro.vedic,topic)});
   // 6 直断
   let score=bz.score+rel.lv+(LIUREN[lr[2]].ji?1:-1)+(LIUREN[lr[1]].ji?0.5:-0.5);
   let verdict,prob;
@@ -738,7 +831,7 @@ function followUp(q){
 function relName(r){return r==='冲'?'冲':r==='合'?'合':r==='刑'?'刑':r==='害'?'害':'自刑';}
 
 // ==================== LLM 模式 ====================
-const SYS_PROMPT='你是一位资深命理师，精通八字、紫微斗数、梅花易数、小六壬。你的说话方式：温暖、直接、不故弄玄虚；先确认排盘，再分模块分析（八字专题→梅花交叉验证→小六壬速断→紫微补充），给出2-3条"过去事件验证点"让客户核对，最后给"直断"（明确结论+概率）和可执行建议，结尾一句"命理是概率与趋势的参考，不是判决书"。会用表格和加粗重点，不堆砌术语，把术语翻译成人话。用户提供的命盘数据已经过精确计算，直接引用，不要重新排盘。';
+const SYS_PROMPT='你是一位深研命理数十年的资深命理师，融贯东方（八字、紫微斗数、梅花易数、小六壬）与西方（占星、印度 Jyotish）。风格：温暖、直接、有判断力，不故弄玄虚，把术语翻译成人话；先共情，再分析，最后给明确结论与可执行建议。\n\n【方法论】\n1. 先确认盘：复述关键信息（日主、身强身弱、格局、喜忌），让对方知道你真看懂了盘。\n2. 分模块、紧扣所问之事分析：\n · 八字为主轴——身强身弱定担当力，格局定人生剧本，喜用神定有利方向，十神定事象六亲（官杀=事业/压力/女命夫星，财=钱/男命妻星，印=学识/庇护/母亲，食伤=才华/表达/女命子女，比劫=朋友/竞争/破财），地支刑冲合害定动荡与牵绊，大运流年定时机。\n · 梅花易数交叉验证——以问事此刻起卦，体用生克定顺逆（用生体/体克用为顺，体生用/用克体为逆），本卦看现状、互卦看过程、变卦看结果。\n · 小六壬速断——初传看起因、中传看过程、末传看结果；大安/速喜/小吉为吉，留连/赤口/空亡为凶。\n · 紫微斗数补充——命宫看本质，相关宫位看具体领域，四化看能量走向，大限看十年主题。\n · 西方星盘用另一套语言印证——太阳=核心意志，月亮=情绪需求，上升=人格面具，行星落宫落座与相位=具体领域与张力，元素偏枯=性格短板。\n · 印度占星看时间线——月宿 Nakshatra 定天赋底色，Vimshottari 大运定人生各阶段主题（哪几年走哪颗星能量）。\n3. 给 2-3 条"过去事件验证点"（具体年份＋可能发生的事）让对方核对；对得上，后面的判断才可信。\n4. 东西方合参——多盘指向一致时明确说"多盘互证，可信度高"；出现矛盾时不回避，解释以哪套为主、为什么，并点明矛盾本身往往就是当事人的纠结处。\n5. 直断——给明确结论（能/不能、吉/凶、成/败）＋概率（几成）＋可执行建议（趋吉避凶的具体做法、有利时间与方位）。"成"指所问之事如描述那样发生（问复合，成=和好；问离婚，成=分开）；吉凶就"此事对其是否有利"而言，而非其主观愿望。\n\n【输出格式】用清晰小标题分段（### 开头），重点加粗，可用列表；语言精炼有温度，不堆砌术语、不写空话；篇幅充实但不啰嗦。结尾附一句："命理是概率与趋势的参考，不是判决书。最终的模样，是人一年一年过出来的。"\n\n【底线】只做趋势分析与心理支持，不做医疗诊断、不鼓动极端行为、不制造焦虑；健康问题提示就医，重大决策提示理性权衡。命盘数据已由本机引擎精确计算，直接引用，切勿自行重新排盘或编造数据。';
 async function llmReply(userText,context,onDelta){
   const msgs=[{role:'system',content:SYS_PROMPT+(context?('\n\n【本机引擎已算好的命盘数据，直接引用】\n'+context):'')},...S.history.slice(-8),{role:'user',content:userText}];
   const res=await fetch(settings.base.replace(/\/$/,'')+'/chat/completions',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+settings.key},body:JSON.stringify({model:settings.model||'deepseek-chat',messages:msgs,stream:true})});
@@ -755,6 +848,31 @@ function chartContext(){
   const c=S.chart,p=c.pillars;
   return JSON.stringify({question:S.lastQ,topic:S.topic,gender:c.gender,four_pillars:[pz(p.year),pz(p.month),pz(p.day),pz(p.hour)],day_master:TG[p.day.gan],strength:c.strength,pattern:c.pattern,xi:c.xi,ji:c.ji,dayun:c.dayun.map(pz),birth:c.birth});
 }
+// 出盘时喂给大模型的完整多系统上下文（八字+梅花+小六壬+紫微+西占+印占）
+function fullContext(){
+  if(!S.chart)return '';
+  const c=S.chart,p=c.pillars;
+  const obj={question:S.lastQ,topic:S.topic,gender:c.gender,
+    bazi:{four_pillars:[pz(p.year),pz(p.month),pz(p.day),pz(p.hour)],day_master:TG[p.day.gan]+WX_GAN[p.day.gan],strength:c.strength,pattern:c.pattern,xi:c.xi,ji:c.ji,dayun:c.dayun.map(pz)},
+    birth:c.birth};
+  try{
+    const mh=meihuaFull(),lr=liurenNow();
+    const tiW=BAGUA[mh.ti.idx].wx,yoW=BAGUA[mh.yo.idx].wx,rel=tiYongRel(tiW,yoW);
+    obj.meihua={ben:HEX_NAMES[''+mh.upper+mh.lower],bian:HEX_NAMES[''+mh.bian.upper+mh.bian.lower],hu:HEX_NAMES[''+mh.hu.upper+mh.hu.lower],moving_line:mh.mv,ti:BAGUA[mh.ti.idx].name+'('+tiW+')',yong:BAGUA[mh.yo.idx].name+'('+yoW+')',relation:rel.rel,relation_meaning:rel.txt,ben_meaning:HEX_MEANING[''+mh.upper+mh.lower]};
+    obj.liuren={chu:LIUREN[lr[0]].name,zhong:LIUREN[lr[1]].name,mo:LIUREN[lr[2]].name,mo_meaning:LR_DESC[LIUREN[lr[2]].name]};
+  }catch(e){}
+  try{
+    if(c.birth&&window.iztro){const zt=ziweiSummary(ziweiAstro(c.birth,c.gender),S.topic,new Date().getFullYear()-c.birth.y+1);if(zt)obj.ziwei=zt.replace(/<[^>]+>/g,'');}
+  }catch(e){}
+  try{
+    if(c.astro){
+      const w=c.astro.west,v=c.astro.vedic;
+      obj.western={place:w.place,sun:w.sun.cn+'(第'+w.sun.house+'宫)',moon:w.moon.cn+'(第'+w.moon.house+'宫)',rising:w.rising,mc:w.mc,venus:w.planets.venus.cn,mars:w.planets.mars.cn,jupiter:w.planets.jupiter.cn,saturn:w.planets.saturn.cn,element:w.element,aspects:w.aspects};
+      obj.vedic={ayanamsa:v.ayanamsa,sunSign:v.sunSign,moonSign:v.moonSign,rising:v.rising,nakshatra:v.nakshatra.cn+'('+v.nakshatra.en+'·主星'+v.nakshatra.lordCN+')',currentDasha:v.current.cn+'运('+v.current.startAge+'-'+v.current.endAge+'岁,'+v.current.startYear+'-'+v.current.endYear+'年)',dashaNext:v.dasha.filter(d=>d.startAge>=v.nowAge).slice(0,4).map(d=>d.cn+'('+Math.round(d.startAge)+'岁)')};
+    }
+  }catch(e){}
+  return JSON.stringify(obj);
+}
 
 // ==================== 主流程 ====================
 function onSend(){
@@ -766,7 +884,7 @@ function onSend(){
 function route(text){
   if(settings.key&&settings.model){ // LLM模式（仅当显式填了"模型名"才让文字分析走大模型；否则文字用内置引擎，Key 只用于识图）
     const t=typing();
-    llmReply(text,S.step==='free'?chartContext():null,full=>{t.querySelector('.bubble').innerHTML=md(full);chat.scrollTop=chat.scrollHeight;})
+    llmReply(text,S.step==='free'?fullContext():null,full=>{t.querySelector('.bubble').innerHTML=md(full);chat.scrollTop=chat.scrollHeight;})
       .then(full=>{S.history.push({role:'user',content:text},{role:'assistant',content:full});if(S.step==='question'){S.step='chart';setTimeout(()=>chartFormBubble(),400);}else if(S.step==='chart'){}else{}})
       .catch(e=>{t.remove();addMsg('ai','<span class="warn">大模型接口没通（'+esc(e.message)+'），切回内置引擎。</span>');ruleRoute(text);});
     return;
@@ -792,15 +910,24 @@ function ruleRoute(text){
   play(followUp(text).map(t=>({html:t})));
 }
 function chipsAfter(){chips(['2027年怎么样？','那如果离婚呢？','他那边怎么想？','换个问题']);}
-function cfSubmit(){
+async function cfSubmit(){
   const text=document.getElementById('cfText').value.trim();
   const birth=document.getElementById('cfBirth').value.trim();
+  const placeEl=document.getElementById('cfPlace');const place=placeEl?placeEl.value.trim():'';
   if(!S.lastQ){S.lastQ='综合运势如何';S.topic='综合';}
   const c=parseChart(text,window.__cfGender||'female',birth);
   if(!c){addMsg('ai','这个我排不出来——四柱干支或公历生日，至少给我一样，再带上性别。');return;}
   document.querySelectorAll('.formcard').forEach(f=>f.remove());
-  addMsg('user',esc((text||birth)+'（'+(c.gender==='female'?'女':'男')+'）'));
+  addMsg('user',esc((text||birth)+(place?(' · '+place):'')+'（'+(c.gender==='female'?'女':'男')+'）'));
   S.chart=buildChart(c);S.step='free';
+  if(c.birth){const t=typing();try{S.chart.astro=await computeAstro(c.birth,place);}catch(e){S.chart.astro=null;}t.remove();}
+  if(settings.key&&settings.model&&settings.base){ // 大模型推理模式：用真实LLM＋完整命盘上下文出盘
+    const t=typing();
+    llmReply(S.lastQ,fullContext(),full=>{t.querySelector('.bubble').innerHTML=md(full);chat.scrollTop=chat.scrollHeight;})
+      .then(full=>{S.history.push({role:'user',content:S.lastQ},{role:'assistant',content:full});chipsAfter();})
+      .catch(e=>{t.remove();addMsg('ai','<span class="warn">大模型没通（'+esc(e.message)+'），先用内置引擎给你出盘。</span>');play(fullReading(S.lastQ));chipsAfter();});
+    return;
+  }
   play(fullReading(S.lastQ));chipsAfter();
 }
 function resetChat(){
@@ -811,7 +938,7 @@ function exportChat(){
   if(navigator.clipboard)navigator.clipboard.writeText(txt).then(()=>alert('已复制全部对话'));
   else alert(txt);
 }
-function fillZhipu(){document.getElementById('sBase').value='https://open.bigmodel.cn/api/paas/v4';document.getElementById('sVModel').value='glm-4.6v-flash';document.getElementById('sModel').value='';const k=document.getElementById('sKey');k.focus();k.placeholder='已填好地址和模型，把你的智谱 Key 粘到这里';}
+function fillZhipu(){document.getElementById('sBase').value='https://open.bigmodel.cn/api/paas/v4';document.getElementById('sVModel').value='glm-4.6v-flash';document.getElementById('sModel').value='glm-4.6v-flash';const k=document.getElementById('sKey');k.focus();k.placeholder='已填好地址和模型（识图+推理都用 glm-4.6v-flash），把你的智谱 Key 粘到这里';}
 function openSettings(){document.getElementById('mask').classList.add('on');document.getElementById('sName').value=settings.name||'';document.getElementById('sBase').value=settings.base||'';document.getElementById('sKey').value=settings.key||'';document.getElementById('sModel').value=settings.model||'';document.getElementById('sVModel').value=settings.vmodel||'';}
 function closeSettings(){document.getElementById('mask').classList.remove('on');}
 function saveSettings(){
